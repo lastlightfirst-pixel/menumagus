@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2D6A4F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MenüMágus" />
+  <title>MenüMágus — Heti menü, hűtő-ötletek és kalória</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F3F5F2;
+      --ink: #1B2A23;
+      --muted: #5A6B62;
+      --sage: #2D6A4F;
+      --sage-2: #40916C;
+      --sage-soft: #E8F3ED;
+      --coral: #E76F51;
+      --honey: #F4A261;
+      --border: #E2E8E4;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(27, 42, 35, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #E8F3ED 0%, var(--bg) 52%);
+      color: var(--ink);
+      min-height: 100dvh;
+      padding-bottom: 96px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(250, 249, 246, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--sage), var(--sage-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(45, 106, 79, 0.25);
+    }
+    .brand-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill, button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); border-color: var(--sage-2); }
+    button.primary {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+    button.coral {
+      background: var(--coral);
+      color: #fff;
+      border-color: var(--coral);
+    }
+    button.active-lang {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .pro-badge {
+      background: linear-gradient(135deg, var(--honey), var(--coral));
+      color: #fff;
+      border: none;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 24px;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 600px; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(27, 42, 35, 0.04);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .day-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .kcal-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--coral);
+    }
+    .card h3 { margin: 0; font-size: 17px; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+    .row-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .row-item.done span { text-decoration: line-through; color: var(--muted); }
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, calc(100% - 24px));
+      background: rgba(27, 42, 35, 0.94);
+      backdrop-filter: blur(14px);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 30;
+      box-shadow: 0 14px 34px rgba(27, 42, 35, 0.28);
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.75);
+      border-radius: 999px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .nav-btn.active {
+      background: var(--sage-2);
+      color: #fff;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 24, 20, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 22px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88dvh;
+      overflow: auto;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    .toast {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: 0.2s ease;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+    .plan-box { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface-soft); }
+    .plan-box.featured { border-color: var(--sage); background: var(--sage-soft); }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .flex-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .notice { font-size: 12px; color: var(--muted); background: var(--surface-soft); padding: 10px 12px; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <div class="brand-title">MenüMágus</div>
+          <div class="brand-sub" id="ui-sub">Nincs ötlet? Heti menü, hűtő és kalória.</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="active-lang" data-lang="hu">HU</button>
+        <button data-lang="en">EN</button>
+        <button data-lang="de">DE</button>
+        <button class="pro-badge" id="btn-pro-open">Pro ★</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1 id="hero-title">Heti menügenerátor</h1>
+        <p id="hero-desc">Válaszd ki, mit főztél meg — a következő hét automatikusan kerüli a hasonló fogásokat.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="primary" id="btn-gen-week">Következő hét generálása</button>
+        <button id="btn-add-week-shop">Heti lista → Kosár</button>
+      </div>
+    </section>
+
+    <section id="view-week"></section>
+    <section id="view-fridge" style="display:none;"></section>
+    <section id="view-history" style="display:none;"></section>
+    <section id="view-shop" style="display:none;"></section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="week" id="nav-week">Heti menü</button>
+    <button class="nav-btn" data-tab="fridge" id="nav-fridge">Hűtőm</button>
+    <button class="nav-btn" data-tab="history" id="nav-history">Előzmény</button>
+    <button class="nav-btn" data-tab="shop" id="nav-shop">Lista</button>
+  </nav>
+
+  <div class="modal-backdrop" id="recipe-modal">
+    <div class="modal" id="recipe-modal-content"></div>
+  </div>
+
+  <div class="modal-backdrop" id="pro-modal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">MenüMágus Pro (Freemium)</h2>
+        <button id="close-pro">✕</button>
+      </div>
+      <p class="notice" id="pro-demo-note">Teszt/prototípus nézet: éles App Store / Google Play kiadásban StoreKit 2 vagy RevenueCat kezeli a valódi fizetést.</p>
+      <div class="plan-grid">
+        <div class="plan-box">
+          <strong>Havi</strong>
+          <div style="font-size:20px;font-weight:800;margin:4px 0;">1 990 Ft / hó</div>
+          <button class="primary" style="width:100%;" onclick="activatePro('monthly')">Aktiválás (teszt)</button>
+        </div>
+        <div class="plan-box featured">
+          <strong>Éves (-35%)</strong>
+          <div style="font-size:20px;font-weight:800;margin:4px 0;">15 490 Ft / év</div>
+          <button class="primary" style="width:100%;" onclick="activatePro('yearly')">Aktiválás (teszt)</button>
+        </div>
+        <div class="plan-box">
+          <strong>Élettartam</strong>
+          <div style="font-size:20px;font-weight:800;margin:4px 0;">34 990 Ft</div>
+          <button onclick="activatePro('lifetime')" style="width:100%;">Aktiválás (teszt)</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="restorePro()">Vásárlás visszaállítása</button>
+        <button onclick="cancelPro()">Váltás ingyenesre</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const I18N = {
+      hu: {
+        sub: "Nincs ötlet? Heti menü, hűtő és kalória.",
+        heroTitle: "Heti menügenerátor",
+        heroDesc: "Válaszd ki, mit főztél meg — a következő hét automatikusan kerüli a hasonló fogásokat.",
+        genWeek: "Következő hét generálása",
+        addWeekShop: "Heti lista → Kosár",
+        navWeek: "Heti menü", navFridge: "Hűtőm", navHistory: "Előzmény", navShop: "Lista",
+        days: ["Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat", "Vasárnap"],
+        swap: "Csere", details: "Recept & kalória", cooked: "Megfőztem",
+        kcalPerServing: "kcal / adag",
+        fridgeTitle: "Mi van a hűtőben?",
+        fridgeFreeLimit: "Ingyenes módban max. 3 alapanyag választható (Pro: korlátlan).",
+        addItem: "Hozzáad", clearShop: "Lista törlése",
+        noHistory: "Még nincs megfőzött étel. Kattints a „Megfőztem” gombra!",
+        subLabel: "Helyettesítő:", swapSub: "Csere erre", activeSwap: "Helyettesítve:",
+        servings: "Adagok", ingredients: "Hozzávalók", steps: "Elkészítés",
+        toastCooked: "Elmentve az előzményekbe (cooldown aktív).",
+        toastGen: "Új heti menü legenerálva!",
+        toastShop: "Hozzávalók a bevásárlólistán."
+      },
+      en: {
+        sub: "No ideas? Weekly menu, fridge & calories.",
+        heroTitle: "Weekly Menu Generator",
+        heroDesc: "Mark what you cooked — next week automatically avoids similar meals.",
+        genWeek: "Generate next week",
+        addWeekShop: "Week → Shopping list",
+        navWeek: "Menu", navFridge: "Fridge", navHistory: "History", navShop: "List",
+        days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        swap: "Swap", details: "Recipe & kcal", cooked: "Cooked it",
+        kcalPerServing: "kcal / serving",
+        fridgeTitle: "What’s in your fridge?",
+        fridgeFreeLimit: "Free tier allows up to 3 ingredients (Pro: unlimited).",
+        addItem: "Add", clearShop: "Clear list",
+        noHistory: "No cooked meals yet. Tap “Cooked it” on any card!",
+        subLabel: "Substitute:", swapSub: "Swap to", activeSwap: "Swapped:",
+        servings: "Servings", ingredients: "Ingredients", steps: "Instructions",
+        toastCooked: "Saved to history (cooldown active).",
+        toastGen: "Generated a fresh weekly menu!",
+        toastShop: "Ingredients added to shopping list."
+      },
+      de: {
+        sub: "Keine Idee? Wochenplan, Kühlschrank & Kalorien.",
+        heroTitle: "Wochenmenü-Generator",
+        heroDesc: "Markiere, was du gekocht hast — nächste Woche vermeidet Ähnliches.",
+        genWeek: "Nächste Woche planen",
+        addWeekShop: "Woche → Einkauf",
+        navWeek: "Menü", navFridge: "Kühlschrank", navHistory: "Verlauf", navShop: "Liste",
+        days: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+        swap: "Tauschen", details: "Rezept & kcal", cooked: "Gekocht",
+        kcalPerServing: "kcal / Portion",
+        fridgeTitle: "Was ist im Kühlschrank?",
+        fridgeFreeLimit: "Kostenlos max. 3 Zutaten (Pro: unbegrenzt).",
+        addItem: "Hinzufügen", clearShop: "Liste leeren",
+        noHistory: "Noch nichts gekocht. Tippe auf „Gekocht“!",
+        subLabel: "Ersatz:", swapSub: "Ersetzen", activeSwap: "Ersetzt:",
+        servings: "Portionen", ingredients: "Zutaten", steps: "Zubereitung",
+        toastCooked: "Im Verlauf gespeichert (Cooldown aktiv).",
+        toastGen: "Neues Wochenmenü erstellt!",
+        toastShop: "Zutaten zur Einkaufsliste hinzugefügt."
+      }
+    };
+
+    const RECIPES = [
+      {
+        id: "r1", type: "pasta", main: "csirke", kcal: 540, mins: 25,
+        title: { hu: "Fokhagymás-tejszínes csirkés tészta", en: "Garlic Creamy Chicken Pasta", de: "Knoblauch-Sahne-Hähnchenpasta" },
+        ingredients: [
+          { name: { hu: "csirkemell", en: "chicken breast", de: "Hähnchenbrust" }, qty: 150, unit: "g", sub: { hu: "pulykamell vagy tofu", en: "turkey or tofu", de: "Pute oder Tofu" } },
+          { name: { hu: "tészta", en: "pasta", de: "Nudeln" }, qty: 90, unit: "g", sub: { hu: "teljes kiőrlésű tészta", en: "whole-wheat pasta", de: "Vollkornnudeln" } },
+          { name: { hu: "főzőtejszín", en: "cooking cream", de: "Kochsahne" }, qty: 60, unit: "ml", sub: { hu: "zabtejszín", en: "oat cream", de: "Hafercuisine" } }
+        ],
+        steps: {
+          hu: ["Főzd ki a tésztát sós vízben.", "Pirítsd aranybarnára a felkockázott csirkét.", "Add hozzá a fokhagymát és a tejszínt, forgasd össze."],
+          en: ["Boil pasta in salted water.", "Sear diced chicken until golden.", "Stir in garlic and cream, toss together."],
+          de: ["Nudeln in Salzwasser kochen.", "Gewürfeltes Hähnchen anbraten.", "Knoblauch und Sahne einrühren und mischen."]
+        }
+      },
+      {
+        id: "r2", type: "bowl", main: "rizs", kcal: 490, mins: 20,
+        title: { hu: "Teriyaki lazacos rizstál", en: "Teriyaki Salmon Rice Bowl", de: "Teriyaki-Lachs-Reisbowl" },
+        ingredients: [
+          { name: { hu: "lazac", en: "salmon", de: "Lachs" }, qty: 140, unit: "g", sub: { hu: "tonhal vagy csicseriborsó", en: "tuna or chickpeas", de: "Thunfisch oder Kichererbsen" } },
+          { name: { hu: "rizs", en: "rice", de: "Reis" }, qty: 80, unit: "g", sub: { hu: "quinoa", en: "quinoa", de: "Quinoa" } },
+          { name: { hu: "uborka", en: "cucumber", de: "Gurke" }, qty: 70, unit: "g", sub: { hu: "avokádó", en: "avocado", de: "Avocado" } }
+        ],
+        steps: {
+          hu: ["Főzd meg a rizst.", "Süsd meg a lazacot serpenyőben, majd locsold meg teriyakival.", "Tálald friss uborkával."],
+          en: ["Cook the rice.", "Pan-sear salmon and glaze with teriyaki.", "Serve with fresh cucumber."],
+          de: ["Reis garen.", "Lachs anbraten und mit Teriyaki glasieren.", "Mit Gurke servieren."]
+        }
+      },
+      {
+        id: "r3", type: "stew", main: "marha", kcal: 610, mins: 45,
+        title: { hu: "Paprikás marharagu burgonyával", en: "Paprika Beef Stew & Potatoes", de: "Paprika-Rinderragout mit Kartoffeln" },
+        ingredients: [
+          { name: { hu: "marhahús", en: "beef", de: "Rindfleisch" }, qty: 160, unit: "g", sub: { hu: "gombás szejtán", en: "mushroom seitan", de: "Pilz-Seitan" } },
+          { name: { hu: "burgonya", en: "potatoes", de: "Kartoffeln" }, qty: 180, unit: "g", sub: { hu: "édesburgonya", en: "sweet potato", de: "Süßkartoffel" } },
+          { name: { hu: "paradicsom", en: "tomato", de: "Tomate" }, qty: 80, unit: "g", sub: { hu: "sűrített paradicsom", en: "tomato paste", de: "Tomatenmark" } }
+        ],
+        steps: {
+          hu: ["Pirítsd le a hagymát és a húst, szórd meg pirospaprikával.", "Add hozzá a paradicsomot és párold puhára.", "Kínáld főtt burgonyával."],
+          en: ["Brown onion and beef, dust with paprika.", "Add tomato and simmer until tender.", "Serve with boiled potatoes."],
+          de: ["Zwiebel und Rindfleisch anbraten, paprizieren.", "Tomate zugeben und weich schmoren.", "Mit Salzkartoffeln servieren."]
+        }
+      },
+      {
+        id: "r4", type: "salad", main: "tojás", kcal: 420, mins: 15,
+        title: { hu: "Mediterrán tojáspástétomos tál", en: "Mediterranean Egg & Feta Bowl", de: "Mediterrane Eier-Feta-Bowl" },
+        ingredients: [
+          { name: { hu: "tojás", en: "eggs", de: "Eier" }, qty: 2, unit: "db", sub: { hu: "csicseriborsó", en: "chickpeas", de: "Kichererbsen" } },
+          { name: { hu: "paradicsom", en: "tomato", de: "Tomate" }, qty: 100, unit: "g", sub: { hu: "paprika", en: "bell pepper", de: "Paprika" } },
+          { name: { hu: "feta sajt", en: "feta cheese", de: "Feta" }, qty: 40, unit: "g", sub: { hu: "növényi sajt", en: "plant feta", de: "pflanzlicher Feta" } }
+        ],
+        steps: {
+          hu: ["Főzd keményre a tojásokat.", "Darabold fel a paradicsomot és a fetát.", "Locsold meg olívaolajjal és citromlével."],
+          en: ["Hard-boil the eggs.", "Dice tomato and feta.", "Drizzle with olive oil and lemon."],
+          de: ["Eier hart kochen.", "Tomate und Feta würfeln.", "Mit Olivenöl und Zitrone anmachen."]
+        }
+      },
+      {
+        id: "r5", type: "stirfry", main: "tofu", kcal: 460, mins: 18,
+        title: { hu: "Gyömbéres-zöldséges wok tofu", en: "Ginger Veggie Wok Tofu", de: "Ingwer-Gemüse-Wok-Tofu" },
+        ingredients: [
+          { name: { hu: "tofu", en: "tofu", de: "Tofu" }, qty: 150, unit: "g", sub: { hu: "csirkemell", en: "chicken breast", de: "Hähnchenbrust" } },
+          { name: { hu: "brokkoli", en: "broccoli", de: "Brokkoli" }, qty: 120, unit: "g", sub: { hu: "zöldbab", en: "green beans", de: "grüne Bohnen" } },
+          { name: { hu: "rizs", en: "rice", de: "Reis" }, qty: 70, unit: "g", sub: { hu: "üvegtészta", en: "glass noodles", de: "Glasnudeln" } }
+        ],
+        steps: {
+          hu: ["Pirítsd ropogósra a tofut.", "Dobd rá a brokkolit és a reszelt gyömbért.", "Főzd készre és tálald rizzsel."],
+          en: ["Crisp up the tofu.", "Toss in broccoli and grated ginger.", "Finish and serve with rice."],
+          de: ["Tofu knusprig anbraten.", "Brokkoli und Ingwer zugeben.", "Mit Reis servieren."]
+        }
+      },
+      {
+        id: "r6", type: "bake", main: "csirke", kcal: 510, mins: 35,
+        title: { hu: "Citromos-fűszeres tepsis csirke", en: "Lemon Herb Baked Chicken", de: "Zitronen-Kräuter-Ofenhähnchen" },
+        ingredients: [
+          { name: { hu: "csirkemell", en: "chicken breast", de: "Hähnchenbrust" }, qty: 160, unit: "g", sub: { hu: "karfiolsteak", en: "cauliflower steak", de: "Blumenkohlsteak" } },
+          { name: { hu: "burgonya", en: "potatoes", de: "Kartoffeln" }, qty: 150, unit: "g", sub: { hu: "sárgarépa", en: "carrots", de: "Karotten" } },
+          { name: { hu: "citrom", en: "lemon", de: "Zitrone" }, qty: 0.5, unit: "db", sub: { hu: "almaecet", en: "apple cider vinegar", de: "Apfelessig" } }
+        ],
+        steps: {
+          hu: ["Fűszerezd be a csirkét és a burgonyát.", "Facsarj rá citromlevet.", "Süsd 200 °C-on kb. 30 percig."],
+          en: ["Season chicken and potatoes.", "Squeeze lemon juice over.", "Bake at 200°C for ~30 min."],
+          de: ["Hähnchen und Kartoffeln würzen.", "Mit Zitrone beträufeln.", "Bei 200 °C ca. 30 Min. backen."]
+        }
+      },
+      {
+        id: "r7", type: "soup", main: "lencse", kcal: 390, mins: 25,
+        title: { hu: "Fűszeres vöröslencse-krémleves", en: "Spiced Red Lentil Soup", de: "Gewürzte Rote-Linsen-Suppe" },
+        ingredients: [
+          { name: { hu: "vöröslencse", en: "red lentils", de: "Rote Linsen" }, qty: 90, unit: "g", sub: { hu: "sárgaborsó", en: "split peas", de: "Spalterbsen" } },
+          { name: { hu: "sárgarépa", en: "carrots", de: "Karotten" }, qty: 90, unit: "g", sub: { hu: "sütőtök", en: "pumpkin", de: "Kürbis" } },
+          { name: { hu: "kókusztej", en: "coconut milk", de: "Kokosmilch" }, qty: 60, unit: "ml", sub: { hu: "natúr joghurt", en: "plain yogurt", de: "Naturjoghurt" } }
+        ],
+        steps: {
+          hu: ["Pirítsd le a sárgarépát.", "Add hozzá a lencsét és alaplével főzd puhára.", "Turmixold krémesre kókusztejjel."],
+          en: ["Sauté carrots.", "Add lentils and simmer in broth.", "Blend smooth with coconut milk."],
+          de: ["Karotten andünsten.", "Linsen mit Brühe weichkochen.", "Mit Kokosmilch pürieren."]
+        }
+      },
+      {
+        id: "r8", type: "wrap", main: "csirke", kcal: 475, mins: 12,
+        title: { hu: "Avokádós-csirkés tortilla tekercs", en: "Avocado Chicken Wrap", de: "Avocado-Hähnchen-Wrap" },
+        ingredients: [
+          { name: { hu: "tortilla", en: "tortilla", de: "Tortilla" }, qty: 1, unit: "db", sub: { hu: "salátalevél", en: "lettuce leaves", de: "Salatblätter" } },
+          { name: { hu: "csirkemell", en: "chicken breast", de: "Hähnchenbrust" }, qty: 120, unit: "g", sub: { hu: "hummusz", en: "hummus", de: "Hummus" } },
+          { name: { hu: "avokádó", en: "avocado", de: "Avocado" }, qty: 0.5, unit: "db", sub: { hu: "krémsajt", en: "cream cheese", de: "Frischkäse" } }
+        ],
+        steps: {
+          hu: ["Süsd át a csíkozott csirkét.", "Kend meg a tortillát avokádóval.", "Töltsd meg és tekerd fel."],
+          en: ["Pan-fry sliced chicken.", "Spread avocado on tortilla.", "Fill and roll tightly."],
+          de: ["Hähnchenstreifen anbraten.", "Tortilla mit Avocado bestreichen.", "Füllen und einrollen."]
+        }
+      }
+    ];
+
+    const STORE_KEY = "menumagus_state_v1";
+    const defaultState = () => ({
+      lang: "hu",
+      tab: "week",
+      isPro: false,
+      plan: null,
+      week: RECIPES.slice(0, 7).map((r, i) => ({ dayIdx: i, recipeId: r.id, swaps: {} })),
+      fridge: ["csirkemell", "paradicsom"],
+      history: [],
+      shop: [],
+      modalServings: 2,
+      modalRecipeId: null
+    });
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch { return defaultState(); }
+    }
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+    const t = () => I18N[state.lang] || I18N.hu;
+
+    function generateWeek() {
+      const tr = t();
+      const cooldownDays = state.isPro ? 21 : 7;
+      const cutoff = Date.now() - cooldownDays * 86400000;
+      const recent = state.history.filter(h => h.at >= cutoff);
+      const recentIds = new Set(recent.map(h => h.recipeId));
+      const recentTypes = new Set(recent.map(h => h.type));
+
+      const usedIds = new Set();
+      const usedTypes = new Set();
+      const nextWeek = [];
+
+      for (let d = 0; d < 7; d++) {
+        let pool = RECIPES.filter(r => !usedIds.has(r.id) && !recentIds.has(r.id) && !recentTypes.has(r.type) && !usedTypes.has(r.type));
+        if (!pool.length) pool = RECIPES.filter(r => !usedIds.has(r.id));
+        if (!pool.length) pool = RECIPES;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        usedIds.add(pick.id);
+        usedTypes.add(pick.type);
+        nextWeek.push({ dayIdx: d, recipeId: pick.id, swaps: {} });
+      }
+      state.week = nextWeek;
+      saveState();
+      render();
+      toast(tr.toastGen);
+    }
+
+    function swapDay(dayIdx) {
+      const entry = state.week[dayIdx];
+      const others = RECIPES.filter(r => r.id !== entry.recipeId);
+      const pick = others[Math.floor(Math.random() * others.length)];
+      entry.recipeId = pick.id;
+      entry.swaps = {};
+      saveState();
+      render();
+    }
+
+    function markCooked(recipeId) {
+      const r = RECIPES.find(x => x.id === recipeId);
+      if (!r) return;
+      state.history.unshift({ recipeId: r.id, type: r.type, title: r.title, kcal: r.kcal, at: Date.now() });
+      state.history = state.history.slice(0, 40);
+      saveState();
+      render();
+      toast(t().toastCooked);
+    }
+
+    function addRecipeToShop(entry, servings = 2) {
+      const r = RECIPES.find(x => x.id === entry.recipeId);
+      if (!r) return;
+      r.ingredients.forEach((ing, idx) => {
+        const swapped = !!entry.swaps?.[idx];
+        const label = swapped ? ing.sub[state.lang] : ing.name[state.lang];
+        const qty = swapped ? "" : `${Math.round(ing.qty * (servings / 2) * 10) / 10} ${ing.unit}`;
+        state.shop.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`, label: `${label} ${qty}`.trim(), done: false });
+      });
+      saveState();
+      toast(t().toastShop);
+    }
+
+    function addWeekToShop() {
+      state.week.forEach(entry => addRecipeToShop(entry, 2));
+      setTab("shop");
+    }
+
+    function openRecipeModal(dayIdx) {
+      state.modalDayIdx = dayIdx;
+      state.modalServings = 2;
+      renderRecipeModal();
+      document.getElementById("recipe-modal").classList.add("open");
+    }
+
+    function renderRecipeModal() {
+      const entry = state.week[state.modalDayIdx];
+      if (!entry) return;
+      const r = RECIPES.find(x => x.id === entry.recipeId);
+      const tr = t();
+      const s = state.modalServings;
+
+      const ingHtml = r.ingredients.map((ing, idx) => {
+        const isSwapped = !!entry.swaps?.[idx];
+        const qtyText = isSwapped ? "" : ` — <strong>${Math.round(ing.qty * (s / 2) * 10) / 10} ${ing.unit}</strong>`;
+        const mainText = isSwapped ? `${tr.activeSwap} <strong>${ing.sub[state.lang]}</strong>` : `${ing.name[state.lang]}${qtyText}`;
+        return `
+          <div class="sub-row">
+            <div>
+              <div>${mainText}</div>
+              <small style="color:var(--muted);">${tr.subLabel} ${ing.sub[state.lang]}</small>
+            </div>
+            <button onclick="toggleSwap(${idx})">${isSwapped ? "Vissza" : tr.swapSub}</button>
+          </div>
+        `;
+      }).join("");
+
+      const stepsHtml = r.steps[state.lang].map((st, i) => `<li>${i + 1}. ${st}</li>`).join("");
+
+      document.getElementById("recipe-modal-content").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h2 style="margin:0;">${r.title[state.lang]}</h2>
+          <button id="close-recipe">✕</button>
+        </div>
+        <div class="meta" style="margin:6px 0 12px;">${r.kcal} ${tr.kcalPerServing} · ${r.mins} min</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+          <strong>${tr.servings}:</strong>
+          <button onclick="changeServings(-1)">-</button>
+          <strong>${s}</strong>
+          <button onclick="changeServings(1)">+</button>
+        </div>
+        <h4>${tr.ingredients}</h4>
+        ${ingHtml}
+        <h4 style="margin-top:14px;">${tr.steps}</h4>
+        <ul style="list-style:none;padding:0;margin:0;display:grid;gap:6px;">${stepsHtml}</ul>
+        <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+          <button class="primary" onclick="addRecipeToShop(state.week[state.modalDayIdx], state.modalServings)">${tr.addWeekShop}</button>
+          <button class="coral" onclick="markCooked(rId='${r.id}')">${tr.cooked}</button>
+        </div>
+      `;
+      document.getElementById("close-recipe").onclick = () => document.getElementById("recipe-modal").classList.remove("open");
+    }
+
+    window.toggleSwap = (idx) => {
+      const entry = state.week[state.modalDayIdx];
+      entry.swaps[idx] = !entry.swaps[idx];
+      saveState();
+      renderRecipeModal();
+      render();
+    };
+    window.changeServings = (delta) => {
+      state.modalServings = Math.max(1, Math.min(8, state.modalServings + delta));
+      renderRecipeModal();
+    };
+
+    function activatePro(plan) { state.isPro = true; state.plan = plan; saveState(); render(); document.getElementById("pro-modal").classList.remove("open"); toast("Pro aktiválva (teszt)"); }
+    function restorePro() { toast(state.isPro ? "Pro előfizetés aktív." : "Nincs aktív Pro vásárlás."); }
+    function cancelPro() { state.isPro = false; state.plan = null; saveState(); render(); document.getElementById("pro-modal").classList.remove("open"); toast("Ingyenes mód"); }
+
+    function setTab(tab) {
+      state.tab = tab;
+      saveState();
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["week", "fridge", "history", "shop"].forEach(id => {
+        document.getElementById(`view-${id}`).style.display = id === tab ? "block" : "none";
+      });
+      render();
+    }
+
+    function render() {
+      const tr = t();
+      document.getElementById("ui-sub").textContent = tr.sub;
+      document.getElementById("hero-title").textContent = tr.heroTitle;
+      document.getElementById("hero-desc").textContent = tr.heroDesc;
+      document.getElementById("btn-gen-week").textContent = tr.genWeek;
+      document.getElementById("btn-add-week-shop").textContent = tr.addWeekShop;
+      document.getElementById("nav-week").textContent = tr.navWeek;
+      document.getElementById("nav-fridge").textContent = tr.navFridge;
+      document.getElementById("nav-history").textContent = tr.navHistory;
+      document.getElementById("nav-shop").textContent = tr.navShop;
+      document.getElementById("btn-pro-open").textContent = state.isPro ? "Pro ★ AKTÍV" : "Pro ★";
+
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active-lang", b.dataset.lang === state.lang));
+
+      // Week view
+      const weekHtml = state.week.map((entry, idx) => {
+        const r = RECIPES.find(x => x.id === entry.recipeId);
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="day-tag">${tr.days[idx]}</span>
+              <span class="kcal-tag">${r.kcal} ${tr.kcalPerServing}</span>
+            </div>
+            <h3>${r.title[state.lang]}</h3>
+            <div class="meta">${r.mins} min · ${r.ingredients.map(i => i.name[state.lang]).join(", ")}</div>
+            <div class="card-actions">
+              <button class="primary" onclick="openRecipeModal(${idx})">${tr.details}</button>
+              <button onclick="swapDay(${idx})">${tr.swap}</button>
+              <button onclick="markCooked('${r.id}')">${tr.cooked}</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+      document.getElementById("view-week").innerHTML = `<div class="grid">${weekHtml}</div>`;
+
+      // Fridge view
+      const pool = ["csirkemell", "rizs", "paradicsom", "tojás", "burgonya", "tofu", "lazac", "brokkoli", "avokádó", "citrom"];
+      const chipsHtml = pool.map(item => `
+        <button class="chip ${state.fridge.includes(item) ? "selected" : ""}" onclick="toggleFridge('${item}')">${item}</button>
+      `).join("");
+      const matches = RECIPES.map(r => {
+        const names = r.ingredients.map(i => i.name.hu.toLowerCase());
+        const hits = state.fridge.filter(f => names.some(n => n.includes(f.toLowerCase()))).length;
+        const pct = Math.round((hits / r.ingredients.length) * 100);
+        return { r, pct };
+      }).sort((a, b) => b.pct - a.pct);
+
+      document.getElementById("view-fridge").innerHTML = `
+        <div class="card">
+          <h3 style="margin:0;">${tr.fridgeTitle}</h3>
+          <div class="notice">${tr.fridgeFreeLimit}</div>
+          <div class="chips">${chipsHtml}</div>
+          <div class="grid">
+            ${matches.slice(0, 4).map(({ r, pct }) => `
+              <div class="card">
+                <div class="card-top"><span class="day-tag">${pct}% match</span><span class="kcal-tag">${r.kcal} kcal</span></div>
+                <h3>${r.title[state.lang]}</h3>
+                <button class="primary" onclick="markCooked('${r.id}')">${tr.cooked}</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      // History view
+      document.getElementById("view-history").innerHTML = state.history.length
+        ? state.history.map(h => `
+            <div class="row-item">
+              <span><strong>${h.title?.[state.lang] || h.recipeId}</strong> · ${h.kcal} kcal</span>
+              <small style="color:var(--muted);">${new Date(h.at).toLocaleDateString()}</small>
+            </div>
+          `).join("")
+        : `<div class="notice">${tr.noHistory}</div>`;
+
+      // Shop view
+      document.getElementById("view-shop").innerHTML = `
+        <div class="flex-row">
+          <input type="text" id="shop-input" placeholder="Pl. olívaolaj, fokhagyma..." />
+          <button class="primary" id="shop-add-btn">${tr.addItem}</button>
+          <button id="shop-clear-btn">${tr.clearShop}</button>
+        </div>
+        ${state.shop.map(item => `
+          <div class="row-item ${item.done ? "done" : ""}" onclick="toggleShop('${item.id}')">
+            <span>${item.label}</span>
+            <small>${item.done ? "✓" : "○"}</small>
+          </div>
+        `).join("") || `<div class="notice">Üres a bevásárlólista.</div>`}
+      `;
+      document.getElementById("shop-add-btn").onclick = () => {
+        const inp = document.getElementById("shop-input");
+        if (!inp.value.trim()) return;
+        state.shop.unshift({ id: String(Date.now()), label: inp.value.trim(), done: false });
+        saveState();
+        render();
+      };
+      document.getElementById("shop-clear-btn").onclick = () => { state.shop = []; saveState(); render(); };
+    }
+
+    window.toggleFridge = (item) => {
+      if (state.fridge.includes(item)) {
+        state.fridge = state.fridge.filter(x => x !== item);
+      } else {
+        if (!state.isPro && state.fridge.length >= 3) {
+          document.getElementById("pro-modal").classList.add("open");
+          return;
+        }
+        state.fridge.push(item);
+      }
+      saveState();
+      render();
+    };
+    window.toggleShop = (id) => {
+      const it = state.shop.find(x => x.id === id);
+      if (it) { it.done = !it.done; saveState(); render(); }
+    };
+
+    document.querySelectorAll("[data-lang]").forEach(btn => btn.onclick = () => { state.lang = btn.dataset.lang; saveState(); render(); });
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => setTab(btn.dataset.tab));
+    document.getElementById("btn-gen-week").onclick = generateWeek;
+    document.getElementById("btn-add-week-shop").onclick = addWeekToShop;
+    document.getElementById("btn-pro-open").onclick = () => document.getElementById("pro-modal").classList.add("open");
+    document.getElementById("close-pro").onclick = () => document.getElementById("pro-modal").classList.remove("open");
+
+    render();
+  </script>
+</body>
+</html>
